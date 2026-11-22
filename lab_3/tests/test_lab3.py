@@ -171,6 +171,22 @@ class NumbersGuiTests(unittest.TestCase):
                 APP.processEvents()
                 self.assert_synchronized()
 
+    def test_enter_finishes_empty_or_intermediate_input(self):
+        field = self.window.row_a.line_edit
+        self.model.set_a(40)
+        for key in (Qt.Key_Return, Qt.Key_Enter):
+            field.clear()
+            count = self.window.update_count
+            QTest.keyClick(field, key)
+            self.assertEqual(field.text(), "40")
+            self.assertEqual(self.window.update_count, count)
+
+        field.setText("150")
+        QTest.keyClick(field, Qt.Key_Return)
+        self.assertEqual(self.model.values(), (100, 100, 100))
+        self.assertEqual(self.window.update_count, count + 1)
+        self.assert_synchronized()
+
     def test_invalid_spinbox_text_is_corrected_on_focus_loss(self):
         for row in (self.window.row_a, self.window.row_b, self.window.row_c):
             for text in ("", "999", "bad"):

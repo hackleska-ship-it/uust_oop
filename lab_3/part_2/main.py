@@ -1,7 +1,7 @@
 import sys
 
 from PySide6.QtCore import QObject, QSettings, QSignalBlocker, Qt, Signal
-from PySide6.QtGui import QFont, QIntValidator
+from PySide6.QtGui import QFont, QIntValidator, QKeyEvent
 from PySide6.QtWidgets import (
     QApplication,
     QGridLayout,
@@ -134,11 +134,19 @@ class NumberModel(QObject):
 
 
 class IntegerLineEdit(QLineEdit):
-    focus_lost = Signal()
+    commit_requested = Signal()
+
+    def keyPressEvent(self, event: QKeyEvent) -> None:
+        # Qt не испускает returnPressed, пока валидатор считает ввод промежуточным.
+        if event.key() in (Qt.Key_Return, Qt.Key_Enter) and not self.hasAcceptableInput():
+            self.commit_requested.emit()
+            event.accept()
+            return
+        super().keyPressEvent(event)
 
     def focusOutEvent(self, event) -> None:
         super().focusOutEvent(event)
-        self.focus_lost.emit()
+        self.commit_requested.emit()
 
 
 class NumberRow(QObject):
@@ -167,7 +175,7 @@ class NumberRow(QObject):
         self.slider = QSlider(Qt.Orientation.Horizontal)
         self.slider.setRange(minimum, maximum)
 
-        self.line_edit.focus_lost.connect(self._commit_line_edit)
+        self.line_edit.commit_requested.connect(self._commit_line_edit)
         self.line_edit.returnPressed.connect(self._commit_line_edit)
         self.spin_box.valueChanged.connect(self._commit_num_value)
         self.slider.valueChanged.connect(self._commit_num_value)
