@@ -75,7 +75,7 @@ class PaintArea(QWidget):
         self._storage = storage
         self._status_label = status_label
         self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
-        self._update_status()
+        self._update_status("Открытие формы")
 
     def paintEvent(self, event: QPaintEvent) -> None:
         super().paintEvent(event)
@@ -96,6 +96,7 @@ class PaintArea(QWidget):
         ctrl_pressed = bool(event.modifiers() & Qt.ControlModifier)
 
         if hit_circles:
+            action = "Ctrl + ЛКМ" if ctrl_pressed else "Выбор круга"
             targets = hit_circles if self.SELECT_ALL_ON_HIT else hit_circles[:1]
             if ctrl_pressed:
                 for circle in targets:
@@ -105,19 +106,20 @@ class PaintArea(QWidget):
                 for circle in targets:
                     circle.set_selected(True)
         else:
+            action = "Создание круга"
             if not ctrl_pressed:
                 self._storage.clear_selection()
             circle = CCircle(point.x(), point.y())
             circle.set_selected(True)
             self._storage.add(circle)
 
-        self._update_status()
+        self._update_status(f"{action} ({point.x()}, {point.y()})")
         self.update()
 
     def keyPressEvent(self, event: QKeyEvent) -> None:
         if event.key() == Qt.Key_Delete:
             self._storage.remove_selected()
-            self._update_status()
+            self._update_status("Delete")
             self.update()
             event.accept()
             return
@@ -128,10 +130,11 @@ class PaintArea(QWidget):
         super().resizeEvent(event)
         self._update_status()
 
-    def _update_status(self) -> None:
-        self._status_label.setText(
-            f"Кругов: {len(self._storage)} | Выделено: {self._storage.selected_count()}"
-        )
+    def _update_status(self, action: str = "") -> None:
+        status = f"Кругов: {len(self._storage)} | Выделено: {self._storage.selected_count()}"
+        self._status_label.setText(status)
+        if action:
+            print(f"{action} — {status}", flush=True)
 
 
 class MainWindow(QMainWindow):
