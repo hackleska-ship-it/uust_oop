@@ -1,0 +1,8 @@
+cmake_minimum_required(VERSION 3.10)
+project(uust_oop LANGUAGES CXX)
+enable_testing()
+add_subdirectory(lab_2)
+add_subdirectory(lab_5)
+add_test(NAME lab5_all COMMAND lab5)
+add_test(NAME lab5_types COMMAND lab5 types)
+add_test(NAME lab5_smart COMMAND lab5 smart)

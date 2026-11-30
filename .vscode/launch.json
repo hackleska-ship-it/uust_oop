@@ -1,0 +1,9 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {"name": "ООП: выбор лабораторной", "type": "debugpy", "request": "launch", "program": "${workspaceFolder}/run.py", "console": "integratedTerminal"},
+    {"name": "ЛР 4: редактор", "type": "debugpy", "request": "launch", "program": "${workspaceFolder}/lab_4/main.py", "console": "integratedTerminal"},
+    {"name": "ЛР 5: C++ с видимым выводом", "type": "debugpy", "request": "launch", "program": "${workspaceFolder}/lab_5/run.py", "console": "integratedTerminal"},
+    {"name": "ЛР 6: группы и сохранение", "type": "debugpy", "request": "launch", "program": "${workspaceFolder}/lab_6/main.py", "console": "integratedTerminal"}
+  ]
+}

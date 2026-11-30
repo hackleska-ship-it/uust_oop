@@ -1,91 +1,66 @@
-# Объектно-ориентированное программирование
+# uust_oop
 
-Баширов Максим Эдуардович, группа ПРО-209Б.
+Лабораторные работы по объектно-ориентированному программированию, УУНиТ.
 
-| Работа | Материалы |
-| --- | --- |
-| № 2 — Объекты и классы | [Сборка и запуск](lab_2/START_HERE.md) |
-| № 3 — Круги на форме и MVC | [Две программы, запуск и проверки](lab_3/README.md) |
+**Баширов Максим Эдуардович, ПРО-209Б.**
 
-## Лабораторная работа № 2 — Объекты и классы
+[Методичка](docs/Методические_указания_ООП_2025.docx).
 
-### Смысл работы
+## Лабораторные работы
 
-Консольное приложение на C++11. Программа демонстрирует конструкторы и
-деструкторы, модификаторы доступа, копирование объектов и указателей,
-наследование и два способа композиции.
+| Лабораторная | Тема | Технология | Отчёт |
+| --- | --- | --- | --- |
+| [Лабораторная 2](lab_2/START_HERE.md) | Объекты и классы | C++11 | — |
+| [Лабораторная 3, часть 1](lab_3/README.md#часть-1--круги-на-форме) | Круги на форме | Python, PySide6 | — |
+| [Лабораторная 3, часть 2](lab_3/README.md#часть-2--mvc) | MVC | Python, PySide6 | — |
+| [Лабораторная 4](lab_4/README.md) | Визуальный редактор | Python, PySide6 | [Word](reports/Отчет_ЛР4_Баширов_Максим_ПРО-209Б.docx) |
+| [Лабораторная 5](lab_5/README.md) | Жизненный цикл объектов C++ и виртуальность | C++14 | [Word](reports/Отчет_ЛР5_Баширов_Максим_ПРО-209Б.docx) |
+| [Лабораторная 6](lab_6/README.md) | Группировка и сохранение | Python, PySide6 | [Word](reports/Отчет_ЛР6_Баширов_Максим_ПРО-209Б.docx) |
 
-### Что реализовано
+## Обычный запуск
 
-| Файл | Содержание |
-| --- | --- |
-| [objects.h](lab_2/objects.h) | Классы Point, PlainPoint, ColoredPoint, Circle и CirclePtr |
-| [objects.cpp](lab_2/objects.cpp) | Реализации методов классов |
-| [main.cpp](lab_2/main.cpp) | Пять разделов демонстрации |
-| [START_HERE.md](lab_2/START_HERE.md) | Сборка и запуск |
-| [REQUIREMENTS.md](lab_2/REQUIREMENTS.md) | Соответствие заданию |
-| [THEORY.md](lab_2/THEORY.md) | Теория и вопросы к защите |
-| [EXPECTED_OUTPUT.txt](lab_2/EXPECTED_OUTPUT.txt) | Вывод полного запуска |
+Python 3.10 или новее. В Windows один раз откройте `setup.bat`, затем `run.bat`.
+Откроется выбор лабораторной. Отдельные кнопки запуска есть в `lab_4`, `lab_5`, `lab_6`.
+ЛР5 выполняет настоящий C++-код; Python только запускает компилятор и показывает вывод в окне.
+Для неё нужен g++/clang++ или MSVC из Developer Command Prompt.
 
-### Запуск
+В редакторе можно открыть `run.py` или `lab_4/main.py`, `lab_5/run.py`, `lab_6/main.py`
+и выполнить обычный запуск файла без аргументов. Выберите интерпретатор окружения `.venv`.
+Если Run назначен на F9, используется эта клавиша. В VS Code стандартная отладка — F5;
+чтобы использовать F9, назначьте её команде `Python: Run Python File in Terminal`
+в сочетаниях клавиш. Глобальные настройки редактора репозиторий не изменяет.
+Конфигурации отладки добавлены в [.vscode/launch.json](.vscode/launch.json).
 
-В Windows из папки `lab_2`:
-
-```bat
-run.bat
-```
-
-Нужен компилятор C++: g++, MSVC (Developer Command Prompt) или Zig.
-`run.bat` пересобирает программу перед запуском; `demo.bat` запускает уже
-собранный `build\lab2.exe`. Компилятор и исполняемый файл не хранятся в Git.
-
-Сборка непосредственно с g++ из корня репозитория (Linux/macOS):
+Для macOS/Linux из корня репозитория:
 
 ```sh
-g++ -std=c++11 -Wall -Wextra -pedantic -Werror lab_2/objects.cpp lab_2/main.cpp -o lab2
-./lab2
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python run.py
 ```
 
-Сборка через CMake из корня репозитория:
+## Сборка C++ и проверки
+
+Из корня репозитория:
 
 ```sh
-cmake -S lab_2 -B lab_2/build
-cmake --build lab_2/build
+cmake -S . -B build
+cmake --build build --config Debug
+ctest --test-dir build -C Debug --output-on-failure
+python -m unittest discover -s tests -v
 ```
 
-CMake создаёт `lab_2/build/lab2` в Linux/macOS или `lab_2/build/lab2.exe`
-в Windows. При генераторе Visual Studio файл находится в `lab_2/build/Debug/lab2.exe`.
+Для последней команды нужен интерпретатор с установленными зависимостями.
+[GitHub Actions](https://github.com/hackleska-ship-it/uust_oop/actions/workflows/checks.yml) проверяет Python и C++ в Windows и Linux.
 
-Без аргументов программа выполняет все пять разделов. После сборки через
-`run.bat` или `build.bat` отдельные разделы запускаются из папки `lab_2`:
+## История разработки
 
-```bat
-build\lab2.exe point
-build\lab2.exe plain
-build\lab2.exe inheritance
-build\lab2.exe value
-build\lab2.exe pointer
-```
+Изменения находятся в [настоящей истории коммитов GitHub](https://github.com/hackleska-ship-it/uust_oop/commits/main/).
+Истории по работам: [ЛР4](https://github.com/hackleska-ship-it/uust_oop/commits/main/lab_4), [ЛР5](https://github.com/hackleska-ship-it/uust_oop/commits/main/lab_5),
+[ЛР6](https://github.com/hackleska-ship-it/uust_oop/commits/main/lab_6). Внутри каждой лабораторной есть описание файлов,
+управления, проверок и отчёт. Скриншоты интерфейса хранятся в `screenshots`.
 
-### Репозиторий
-
-```sh
-git clone https://github.com/hackleska-ship-it/uust_oop.git
-cd uust_oop
-git log --oneline --reverse
-```
-
-История изменений доступна в [коммитах репозитория](https://github.com/hackleska-ship-it/uust_oop/commits/main/).
-
-## Лабораторная работа № 3 — Круги на форме и MVC
-
-Два графических приложения на Python и PySide6:
-
-- [Часть 1](lab_3/part_1/main.py): создание кругов, собственный контейнер,
-  выделение с Ctrl, удаление и перерисовка.
-- [Часть 2](lab_3/part_2/main.py): три числа, девять связанных элементов управления,
-  ограничения в модели, атомарные уведомления и сохранение между запусками.
-
-В Windows после установки зависимостей через `lab_3/setup.bat` запускаются
-`lab_3/run_circles.bat` и `lab_3/run_mvc.bat`.
-Команды для Windows и macOS, управление и проверки: [lab_3/README.md](lab_3/README.md).
+Оформление навигации и разделов README ориентировано на
+[репозиторий ArthurDavletov](https://github.com/ArthurDavletov/uust_oop).
+Реализация ЛР4 развивает собственный контейнер `CircleStorage` из ЛР3;
+ЛР6 использует модель и интерфейс ЛР4.
