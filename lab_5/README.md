@@ -51,3 +51,5 @@ Linux/macOS: `build/lab_5/lab5`. Без аргументов выполняют�
 - [Коммиты этой лабораторной на GitHub](https://github.com/hackleska-ship-it/uust_oop/commits/main/lab_5).
 
 ![Результат работы](screenshots/lab5_result.png)
+
+![История на GitHub](screenshots/github_commits.jpg)

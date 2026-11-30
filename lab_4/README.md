@@ -52,3 +52,5 @@ python lab_4/main.py
 - [Коммиты этой лабораторной на GitHub](https://github.com/hackleska-ship-it/uust_oop/commits/main/lab_4).
 
 ![Результат работы](screenshots/lab4_result.png)
+
+![История на GitHub](screenshots/github_commits.jpg)
