@@ -1,0 +1,143 @@
+
+=== 1. Virtual and nonvirtual methods ===
+Base() #1
+Desc() #1
+Base::nonvirtual
+Desc::nonvirtual
+Desc::virtual_method
+Desc::virtual_method
+Base::call_nonvirtual -> Base::nonvirtual
+Base::call_virtual -> Desc::virtual_method
+Base::virtual_method
+Base() #2
+Base::virtual_method
+Base() #3
+Desc() #3
+DeepDesc() #3
+Desc::virtual_method
+Delete Desc through Base*: derived destructor first
+Base() #4
+Desc() #4
+~Desc #4
+~Base #4
+A constructor cannot be virtual in C++.
+~DeepDesc #3
+~Desc #3
+~Base #3
+~Base #2
+~Desc #1
+~Base #1
+
+=== 2. classname, isA, safe casts ===
+Base() #5
+Base() #6
+Desc() #6
+DeepDesc() #6
+classname=DeepDesc
+classname == Desc: false
+isA Desc: true, isA Base: true
+Desc::derived_only #6
+Desc::derived_only #6
+dynamic_cast plain Base -> Desc*: false
+dynamic_cast reference: std::bad_cast caught
+Unchecked static_cast is unsafe; rejected by isA: true
+~DeepDesc #6
+~Desc #6
+~Base #6
+~Base #5
+
+=== 3. Constructors and function parameters ===
+Base() #7
+Base(pointer) #8 from #7
+Base(copy) #9 from #7
+Base() #10
+Desc() #10
+Base(pointer) #11 from #10
+Desc(pointer) #11
+Base(copy) #12 from #10
+Desc(copy) #12
+Passing Base to all three functions:
+Base(copy) #13 from #7
+func1(Base): copied/sliced #13
+Base::virtual_method
+dynamic_cast<Desc*>(&obj): false
+~Base #13
+func2(Base*): no copy
+Base::virtual_method
+func3(Base&): no copy, non-null reference
+Base::virtual_method
+Passing Desc to all three functions:
+Base(copy) #14 from #10
+func1(Base): copied/sliced #14
+Base::virtual_method
+dynamic_cast<Desc*>(&obj): false
+~Base #14
+func2(Base*): no copy
+Desc::virtual_method
+Desc::derived_only #10
+func3(Base&): no copy, non-null reference
+Desc::virtual_method
+Desc::derived_only #10
+func2(Base*): no copy
+null pointer accepted
+~Desc #12
+~Base #12
+~Desc #11
+~Base #11
+~Desc #10
+~Base #10
+~Base #9
+~Base #8
+~Base #7
+
+=== 4. Six return variants ===
+func1: local -> value (NRVO/copy)
+Base() #15
+func1 result alive #15
+func2: Base* to local -> DANGLING, not called
+func3: Base& to local -> DANGLING, not called
+func4: new -> value, delete original before return
+Base() #16
+Base(copy) #17 from #16
+~Base #16
+func4 result alive #17
+func5: new -> pointer, caller owns
+Base() #18
+Base::virtual_method
+~Base #18
+func6: new -> reference, caller must delete &result
+Base() #19
+Base::virtual_method
+~Base #19
+func5/func6 owners released; no dangling value is accessed
+~Base #17
+~Base #15
+
+=== 5. unique_ptr, shared_ptr, weak_ptr ===
+Base() #20
+MakeUnique: return ownership
+Base() #21
+Desc() #21
+ObserveUnique: borrow by const reference
+Desc::virtual_method
+after move source empty: true
+ConsumeUnique: owns until function exit
+Desc::virtual_method
+~Desc #21
+~Base #21
+consumed object gone; local still alive #20
+Base() #22
+~Base #22
+unique reset before scope exit
+~Base #20
+Base() #23
+Desc() #23
+Share: use_count=3
+Desc::virtual_method
+first owner reset, object alive: true
+~Desc #23
+~Base #23
+last owner gone, weak expired: true
+weak_ptr observes; it does not prolong lifetime
+
+Live objects at exit: 0
