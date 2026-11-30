@@ -1,0 +1,67 @@
+{
+  "format": "uust-vector",
+  "version": 1,
+  "count": 1,
+  "objects": [
+    {
+      "type": "group",
+      "children": [
+        {
+          "type": "group",
+          "children": [
+            {
+              "type": "group",
+              "children": [
+                {
+                  "type": "circle",
+                  "x": 50.0,
+                  "y": 80.0,
+                  "width": 70.0,
+                  "height": 70.0,
+                  "color": "#edac48"
+                },
+                {
+                  "type": "square",
+                  "x": 180.0,
+                  "y": 160.0,
+                  "width": 70.0,
+                  "height": 70.0,
+                  "color": "#7bc49a"
+                }
+              ]
+            },
+            {
+              "type": "triangle",
+              "x": 350.0,
+              "y": 110.0,
+              "width": 120.0,
+              "height": 120.0,
+              "color": "#cf8ebc"
+            }
+          ]
+        },
+        {
+          "type": "group",
+          "children": [
+            {
+              "type": "rectangle",
+              "x": 520.0,
+              "y": 300.0,
+              "width": 80.0,
+              "height": 60.0,
+              "color": "#7ba9d6"
+            },
+            {
+              "type": "circle",
+              "x": 700.0,
+              "y": 370.0,
+              "width": 70.0,
+              "height": 70.0,
+              "color": "#df7770"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
