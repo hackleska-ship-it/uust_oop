@@ -5,6 +5,10 @@
 #include <typeinfo>
 #include <utility>
 
+Desc* TryDesc(Base* object) {
+    return dynamic_cast<Desc*>(object);
+}
+
 namespace passing {
 void func1(Base obj) {
     std::cout << "func1(Base): copied/sliced #" << obj.id() << '\n';
@@ -87,7 +91,7 @@ void TypesDemo() {
     }
     if (auto result = dynamic_cast<Desc*>(object)) result->derived_only();
     std::cout << "dynamic_cast plain Base -> Desc*: "
-              << (dynamic_cast<Desc*>(&plain) != nullptr) << '\n';
+              << (TryDesc(&plain) != nullptr) << '\n';
     try {
         (void)dynamic_cast<Desc&>(plain);
     } catch (const std::bad_cast&) {
