@@ -49,27 +49,35 @@ class ShapeStorage:
             hits[0].set_selected(not hits[0].is_selected() if additive else True)
 
     def move_selected(self, dx, dy, width, height):
-        objects = self.selected()
-        if not objects:
-            return
-        b = Bounds.union(objects)
-        dx = max(3 - b.x, min(dx, width - 3 - b.right))
-        dy = max(3 - b.y, min(dy, height - 3 - b.bottom))
-        for shape in objects:
-            shape.transform(0, 0, 1, dx, dy)
+        # У каждой фигуры свой предел. Group при этом остаётся одной фигурой.
+        for shape in self.selected():
+            b = shape.bounds
+            shift_x = max(3 - b.x, min(dx, width - 3 - b.right))
+            shift_y = max(3 - b.y, min(dy, height - 3 - b.bottom))
+            shape.transform(0, 0, 1, shift_x, shift_y)
 
     def scale_selected(self, factor, width, height):
-        objects = self.selected()
-        if not objects:
+        if factor <= 0:
             return False
-        b = Bounds.union(objects)
-        target = Bounds(b.x, b.y, b.width * factor, b.height * factor)
-        if (not target.inside(width, height)
-                or min(s.minimum_size() for s in objects) * factor < 10):
-            return False
-        for shape in objects:
-            shape.transform(b.x, b.y, factor)
-        return True
+        changed = False
+        for shape in self.selected():
+            b = shape.bounds
+            if factor > 1:
+                # Последний шаг доводит фигуру точно до края, не за него.
+                scale = min(factor, (width - 3 - b.x) / b.width,
+                            (height - 3 - b.y) / b.height)
+                if scale <= 1:
+                    continue
+            else:
+                scale = max(factor, min(1, 10 / shape.minimum_size()))
+                if scale >= 1:
+                    continue
+            target = Bounds(b.x, b.y, b.width * scale, b.height * scale)
+            if target.inside(width, height):
+                # Масштабируем относительно собственного угла, не всей выборки.
+                shape.transform(b.x, b.y, scale)
+                changed = True
+        return changed
 
     def color_selected(self, color):
         for shape in self.selected():

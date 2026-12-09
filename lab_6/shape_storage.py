@@ -36,10 +36,13 @@ class ProjectStorage(ShapeStorage):
                 objects.append(obj)
         self.replace(objects)
 
+    def project_data(self):
+        return {"format": "uust-vector", "version": 1, "count": len(self),
+                "objects": [obj.save() for obj in self]}
+
     def save(self, path):
         path = Path(path)
-        data = {"format": "uust-vector", "version": 1, "count": len(self),
-                "objects": [obj.save() for obj in self]}
+        data = self.project_data()
         # Сначала временный файл: при ошибке старый проект остаётся целым.
         fd, temporary = tempfile.mkstemp(dir=path.parent, suffix=".tmp")
         try:

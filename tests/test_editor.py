@@ -36,18 +36,77 @@ class GeometryTests(unittest.TestCase):
         for dx, dy in ((-1000, -1000), (1000, 0), (0, 1000), (-1000, 0), (0, -1000)):
             storage.move_selected(dx, dy, 500, 400)
             self.assertTrue(all(s.bounds.inside(500, 400) for s in storage))
-        self.assertFalse(storage.scale_selected(100, 500, 400))
-        self.assertFalse(storage.scale_selected(0.01, 500, 400))
+        storage.scale_selected(100, 500, 400)
+        self.assertTrue(all(s.bounds.inside(500, 400) for s in storage))
+        storage.scale_selected(0.01, 500, 400)
+        self.assertTrue(all(s.minimum_size() >= 10 - 1e-8 for s in storage))
 
-    def test_move_preserves_relative_positions(self):
+    def test_selected_objects_stop_independently_at_each_edge(self):
+        cases = ((417, 100, 20, 0, "x", 417, 120),
+                 (3, 100, -20, 0, "x", 3, 80),
+                 (100, 337, 0, 20, "y", 337, 120),
+                 (100, 3, 0, -20, "y", 3, 80))
+        for x, y, dx, dy, axis, stopped, moving in cases:
+            with self.subTest(edge=(dx, dy)):
+                storage = ShapeStorage()
+                edge = Rectangle(x=x, y=y)
+                free = Rectangle(x=100, y=100)
+                untouched = Rectangle(x=250, y=200)
+                for obj in (edge, free, untouched):
+                    storage.add(obj)
+                edge.set_selected(True); free.set_selected(True)
+                storage.move_selected(dx, dy, 500, 400)
+                self.assertEqual(getattr(edge.bounds, axis), stopped)
+                self.assertEqual(getattr(free.bounds, axis), moving)
+                self.assertEqual((untouched.bounds.x, untouched.bounds.y), (250, 200))
+                # Свободная фигура продолжает движение до собственной границы.
+                storage.move_selected(dx * 100, dy * 100, 500, 400)
+                self.assertEqual(getattr(free.bounds, axis), stopped)
+                self.assertTrue(all(s.bounds.inside(500, 400) for s in storage))
+
+    def test_partial_step_does_not_limit_other_objects(self):
         storage = ShapeStorage()
-        for x in (20, 150):
-            obj = Rectangle(x=x)
-            obj.set_selected(True)
-            storage.add(obj)
-        storage.move_selected(1000, 0, 500, 400)
-        objects = list(storage)
-        self.assertEqual(objects[1].bounds.x - objects[0].bounds.x, 130)
+        edge = Rectangle(x=410, y=330)
+        free = Rectangle(x=100, y=100)
+        for obj in (edge, free):
+            obj.set_selected(True); storage.add(obj)
+        storage.move_selected(20, 20, 500, 400)
+        self.assertEqual((edge.bounds.x, edge.bounds.y), (417, 337))
+        self.assertEqual((free.bounds.x, free.bounds.y), (120, 120))
+        storage.move_selected(-20, -20, 500, 400)
+        self.assertEqual((edge.bounds.x, edge.bounds.y), (397, 317))
+
+    def test_scaling_stops_at_own_edge_and_keeps_other_objects_growing(self):
+        for x, y, expected_width, expected_height in ((413, 40, 84, 63),
+                                                     (40, 334, 84, 63)):
+            with self.subTest(position=(x, y)):
+                storage = ShapeStorage()
+                edge = Rectangle(x=x, y=y)
+                free = Rectangle(x=40, y=150)
+                for obj in (edge, free):
+                    obj.set_selected(True); storage.add(obj)
+                self.assertTrue(storage.scale_selected(1.1, 500, 400))
+                self.assertAlmostEqual(edge.bounds.width, expected_width)
+                self.assertAlmostEqual(edge.bounds.height, expected_height)
+                stopped = edge.bounds
+                self.assertTrue(storage.scale_selected(1.1, 500, 400))
+                self.assertEqual(edge.bounds, stopped)
+                self.assertAlmostEqual(free.bounds.width, 80 * 1.1 ** 2)
+                self.assertEqual((free.bounds.x, free.bounds.y), (40, 150))
+                self.assertTrue(all(s.bounds.inside(500, 400) for s in storage))
+
+    def test_minimum_size_does_not_stop_shrinking_other_objects(self):
+        storage = ShapeStorage()
+        small = Square(x=20, y=20, width=10, height=10)
+        large = Circle(x=100, y=100, width=100, height=100)
+        for obj in (small, large):
+            obj.set_selected(True); storage.add(obj)
+        self.assertTrue(storage.scale_selected(0.9, 500, 400))
+        self.assertEqual(small.bounds.width, 10)
+        self.assertEqual(large.bounds.width, 90)
+        self.assertTrue(storage.scale_selected(0.01, 500, 400))
+        self.assertEqual(large.bounds.width, 10)
+        self.assertFalse(storage.scale_selected(0.9, 500, 400))
 
     def test_fit_preserves_circle_and_square(self):
         for cls in (Circle, Square):
