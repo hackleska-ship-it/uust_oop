@@ -14,12 +14,12 @@ from lab_4.shapes import SHAPE_TYPES
 
 
 class EditorWindow(QMainWindow):
-    def __init__(self, storage=None, number=4):
+    def __init__(self, storage=None, number=4, area_class=PaintArea):
         super().__init__()
         self.storage = storage if storage is not None else ShapeStorage()
         self.setWindowTitle(f"ЛР {number} — Визуальный редактор — Баширов Максим")
         self.resize(1020, 700)
-        self.area = PaintArea(self.storage)
+        self.area = area_class(self.storage)
         self.setCentralWidget(self.area)
         self.actions = {}
         self.toolbar = QToolBar("Фигуры и действия", self)

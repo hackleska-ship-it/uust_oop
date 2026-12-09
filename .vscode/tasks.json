@@ -1,4 +1,34 @@
 {
-  "version": "2.0.0",
-  "tasks": [{"label": "ООП: запуск", "type": "process", "command": "${command:python.interpreterPath}", "args": ["${workspaceFolder}/run.py"], "problemMatcher": []}]
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "ООП: запуск",
+            "type": "process",
+            "command": "${command:python.interpreterPath}",
+            "args": [
+                "${workspaceFolder}/run.py"
+            ],
+            "problemMatcher": []
+        },
+        {
+            "label": "ЛР7: дерево объектов и подписка",
+            "type": "process",
+            "command": "${workspaceFolder}/.venv/bin/python",
+            "windows": {
+                "command": "${workspaceFolder}\\.venv\\Scripts\\python.exe"
+            },
+            "args": [
+                "${workspaceFolder}/lab_7/main.py"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "presentation": {
+                "reveal": "always",
+                "panel": "dedicated",
+                "focus": true
+            },
+            "problemMatcher": []
+        }
+    ]
 }

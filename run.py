@@ -1,4 +1,4 @@
-"""Общий запуск лабораторных 4–6 без обязательных аргументов."""
+"""Общий запуск лабораторных 4–7 без обязательных аргументов."""
 import os
 from pathlib import Path
 import shutil
@@ -52,7 +52,8 @@ class Launcher(QWidget):
         layout.addWidget(QLabel("Выберите лабораторную работу"))
         for number, title in ((4, "Визуальный редактор"),
                               (5, "Жизненный цикл C++ и виртуальность"),
-                              (6, "Группировка и сохранение")):
+                              (6, "Группировка и сохранение"),
+                              (7, "Дерево объектов и подписка")):
             button = QPushButton(f"ЛР {number}. {title}")
             button.clicked.connect(lambda checked=False, n=number: self.open_lab(n))
             layout.addWidget(button)
@@ -61,6 +62,9 @@ class Launcher(QWidget):
         if number == 4:
             from lab_4.main import EditorWindow
             window = EditorWindow()
+        elif number == 7:
+            from lab_7.main import TreeEditor
+            window = TreeEditor()
         elif number == 6:
             from lab_6.main import GroupEditorWindow
             window = GroupEditorWindow()
@@ -85,7 +89,7 @@ def main():
     app = QApplication(sys.argv)
     app.setStyle("Fusion")
     launcher = Launcher()
-    if len(sys.argv) == 2 and sys.argv[1] in ("4", "5", "6"):
+    if len(sys.argv) == 2 and sys.argv[1] in ("4", "5", "6", "7"):
         launcher.open_lab(int(sys.argv[1]))
     else:
         launcher.show()

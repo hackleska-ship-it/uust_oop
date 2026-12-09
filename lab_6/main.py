@@ -6,13 +6,14 @@ if __package__ in (None, ""):
 
 from PySide6.QtWidgets import QApplication, QFileDialog, QMessageBox
 from lab_4.main import EditorWindow
+from lab_4.paint_area import PaintArea
 from lab_6.factory import default_factory
 from lab_6.shape_storage import ProjectStorage
 
 
 class GroupEditorWindow(EditorWindow):
-    def __init__(self):
-        super().__init__(ProjectStorage(), number=6)
+    def __init__(self, storage=None, area_class=PaintArea):
+        super().__init__(ProjectStorage() if storage is None else storage, number=6, area_class=area_class)
         self.setWindowTitle("ЛР 6 — Группировка и сохранение — Баширов Максим")
         self.factory = default_factory()
         self.project_dir = Path(__file__).resolve().parent / "examples"
