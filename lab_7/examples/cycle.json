@@ -1,0 +1,71 @@
+{
+  "format": "uust-vector",
+  "version": 2,
+  "count": 3,
+  "objects": [
+    {
+      "type": "group",
+      "children": [
+        {
+          "type": "circle",
+          "x": 105.0,
+          "y": 88.0,
+          "width": 70.0,
+          "height": 70.0,
+          "color": "#e7a14b"
+        },
+        {
+          "type": "square",
+          "x": 120.0,
+          "y": 200.0,
+          "width": 70.0,
+          "height": 70.0,
+          "color": "#63b98b"
+        }
+      ]
+    },
+    {
+      "type": "rectangle",
+      "x": 325.0,
+      "y": 120.0,
+      "width": 80.0,
+      "height": 60.0,
+      "color": "#4a90d9"
+    },
+    {
+      "type": "triangle",
+      "x": 540.0,
+      "y": 90.0,
+      "width": 80.0,
+      "height": 60.0,
+      "color": "#70a983"
+    }
+  ],
+  "arrows": [
+    [
+      [
+        0,
+        0
+      ],
+      [
+        1
+      ]
+    ],
+    [
+      [
+        1
+      ],
+      [
+        2
+      ]
+    ],
+    [
+      [
+        2
+      ],
+      [
+        0
+      ]
+    ]
+  ]
+}
